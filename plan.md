@@ -1,6 +1,6 @@
 # cppmath-ui plan
 
-_Status: **not started** · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
+_Status: **B0 done** (engine in the browser) · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
 
 A Symbolab-style web calculator for [cppmath](https://github.com/rayyanaamir22/cppmath)'s symbolic engine. You type a problem with a math keyboard, press Go, and get the answer with step-by-step working below it. The engine is compiled to WebAssembly and runs entirely in the browser, so the page needs no server and is hosted on GitHub Pages.
 
@@ -54,19 +54,20 @@ cppmath-ui/
 ## Milestones
 
 ### B0. The engine in the browser
-- [ ] Create the repo, and add cppmath as a submodule: `git submodule add https://github.com/rayyanaamir22/cppmath engine/cppmath`.
-- [ ] Write `engine/bindings.cpp`:
+- [x] Create the repo, and add cppmath as a submodule: `git submodule add https://github.com/rayyanaamir22/cppmath engine/cppmath`.
+- [x] Write `engine/bindings.cpp`:
   ```cpp
   #include <emscripten/bind.h>
   #include "cppmath/api/api.hpp"
   EMSCRIPTEN_BINDINGS(cppmath) { emscripten::function("run", &cppmath::api::run_json); }
   ```
-- [ ] Write `engine/build.sh` (`brew install emscripten`):
+- [x] Write `engine/build.sh` (`brew install emscripten`):
   - flags: `em++ -std=c++17 -O2 -fexceptions --bind -sMODULARIZE -sEXPORT_ES6 -sALLOW_MEMORY_GROWTH`, with `-Iengine/cppmath/include`;
-  - sources: `src/core/**`, `src/sets/*`, `src/algebra/*`, `src/number_theory/*`, `src/calculus/*`, `src/numerics/*`, `src/solve/*`, `src/api/*`, `src/diffeq/*`, `src/linalg/vector.cpp` and `src/linalg/banded.cpp`;
+  - sources: the set cppmath's Makefile links for `test_api` (`API_SRC`): `src/core/**`, the `src/sets` classes, `src/algebra/*`, big integers and rationals, the numerics, calculus, solve, diffeq and api sources, and `src/linalg/vector.cpp` and `src/linalg/banded.cpp`;
+  - `-include string`: `src/numerics/ode.cpp` and `src/linalg/banded.cpp` use `std::to_string` without including `<string>` (fine with libstdc++, not with Emscripten's libc++). Drop it once cppmath fixes the includes;
   - leave out `src/linalg/matmul.cpp`: it uses `std::thread`, and threads in WASM need special server headers.
-- [ ] Have `src/worker.ts` load the module and answer `{op, input, options}` messages with the parsed JSON, so a slow numerical solve never freezes the page.
-- [ ] **Done when:** a bare page solves `x^2 = 2` and renders `answer_latex` with KaTeX.
+- [x] Have `src/worker.ts` load the module and answer `{op, input, options}` messages with the parsed JSON, so a slow numerical solve never freezes the page.
+- [x] **Done when:** a bare page solves `x^2 = 2` and renders `answer_latex` with KaTeX.
 
 ### B1. The calculator (Symbolab-style)
 - [ ] **Operation tabs** across the top: Solve · Simplify · Derivative · Integral · Limit · Taylor · ODE. Each shows its extra fields:

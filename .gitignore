@@ -1,0 +1,7 @@
+node_modules/
+web/dist/
+engine/build/
+# WASM build output (made by engine/build.sh)
+web/src/engine/cppmath.js
+web/src/engine/cppmath.wasm
+.DS_Store

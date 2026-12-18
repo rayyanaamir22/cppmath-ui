@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>cppmath calculator</title>
+  </head>
+  <body>
+    <main>
+      <h1>cppmath</h1>
+      <p class="status" id="status">Loading the engine…</p>
+      <form id="form">
+        <select id="op" aria-label="Operation"></select>
+        <input id="input" type="text" value="x^2 = 2" autocomplete="off" spellcheck="false" aria-label="Problem" />
+        <button id="go" type="submit" disabled>Go</button>
+      </form>
+      <section id="result" aria-live="polite"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

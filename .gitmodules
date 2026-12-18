@@ -1,0 +1,3 @@
+[submodule "engine/cppmath"]
+	path = engine/cppmath
+	url = https://github.com/rayyanaamir22/cppmath
