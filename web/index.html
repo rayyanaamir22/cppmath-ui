@@ -6,15 +6,22 @@
     <link rel="icon" href="data:," />
     <title>cppmath calculator</title>
   </head>
-  <body>
+  <body theme="light">
     <main>
       <h1>cppmath</h1>
-      <p class="status" id="status">Loading the engine…</p>
-      <form id="form">
-        <select id="op" aria-label="Operation"></select>
-        <input id="input" type="text" value="x^2 = 2" autocomplete="off" spellcheck="false" aria-label="Problem" />
-        <button id="go" type="submit" disabled>Go</button>
+      <div id="tabs" role="tablist" aria-label="Operation"></div>
+      <form id="form" role="tabpanel">
+        <p id="prompt"></p>
+        <div class="problem">
+          <math-field id="input" aria-label="Problem" aria-describedby="prompt"></math-field>
+          <button id="go" type="submit" disabled>Go</button>
+        </div>
+        <div id="fields"></div>
+        <div id="examples"></div>
       </form>
+      <button id="toggle-keyboard" type="button" aria-controls="keyboard" aria-expanded="true">Hide keyboard</button>
+      <div id="keyboard"></div>
+      <p id="status" role="status">Loading the engine…</p>
       <section id="result" aria-live="polite"></section>
     </main>
     <script type="module" src="/src/main.ts"></script>

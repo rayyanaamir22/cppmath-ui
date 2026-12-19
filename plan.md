@@ -1,6 +1,6 @@
 # cppmath-ui plan
 
-_Status: **B0 done** (engine in the browser) · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
+_Status: **B0 and B1 done** (engine in the browser; the calculator) · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
 
 A Symbolab-style web calculator for [cppmath](https://github.com/rayyanaamir22/cppmath)'s symbolic engine. You type a problem with a math keyboard, press Go, and get the answer with step-by-step working below it. The engine is compiled to WebAssembly and runs entirely in the browser, so the page needs no server and is hosted on GitHub Pages.
 
@@ -43,6 +43,9 @@ cppmath-ui/
     index.html
     src/main.ts           page wiring: tabs, Go, results
     src/keyboard.ts       the MathLive keyboard layouts (tabs)
+    src/operations.ts     each tab's fields and examples
+    src/solver.ts         the page's handle on the worker
+    src/types.ts          the engine contract's types
     src/latex.ts          normalises MathLive's LaTeX for cppmath's parser
     src/steps.ts          renders the answer card and the steps list
     src/worker.ts         loads the WASM module and runs the engine off the main thread
@@ -70,7 +73,7 @@ cppmath-ui/
 - [x] **Done when:** a bare page solves `x^2 = 2` and renders `answer_latex` with KaTeX.
 
 ### B1. The calculator (Symbolab-style)
-- [ ] **Operation tabs** across the top: Solve · Simplify · Derivative · Integral · Limit · Taylor · ODE. Each shows its extra fields:
+- [x] **Operation tabs** across the top: Solve · Simplify · Derivative · Integral · Limit · Taylor · ODE. Each shows its extra fields:
 
   | Operation | Extra fields |
   |---|---|
@@ -79,8 +82,8 @@ cppmath-ui/
   | Limit | the point; the side |
   | Taylor | the point; the order |
 
-- [ ] **The input:** a MathLive `<math-field>`, so a fraction looks like a fraction as you type.
-- [ ] **Keyboard tabs** below the input, as custom MathLive virtual-keyboard layouts:
+- [x] **The input:** a MathLive `<math-field>`, so a fraction looks like a fraction as you type.
+- [x] **Keyboard tabs** below the input, as custom MathLive virtual-keyboard layouts:
 
   | Tab | Keys |
   |---|---|
@@ -89,8 +92,11 @@ cppmath-ui/
   | **Greek** | α β γ δ ε θ λ μ π σ φ ω, and Γ Δ Σ Ω |
   | **Calculus** | d/dx, ∂, ∫, ∫ₐᵇ, lim, Σ, ∏, ∞, ′ |
 
-- [ ] **Go:** a large Go button, and Enter. Example chips under the input ("Try: x² − 5x + 6 = 0").
-- [ ] **`src/latex.ts`:** rewrites MathLive's LaTeX into what cppmath's `LatexParser` accepts (`\left(`, `\cdot`, `\operatorname{…}`, `\exponentialE`, …).
+- [x] **Go:** a large Go button, and Enter. Example chips under the input ("Try: x² − 5x + 6 = 0").
+- [x] **`src/latex.ts`:** rewrites MathLive's LaTeX into what cppmath's `LatexParser` accepts (`\left(`, `\cdot`, `\operatorname{…}`, `\exponentialE`, …).
+  - It also turns `d/dx (…)`, `∫ … dx` and `lim …`, when they are the whole input, into the matching operation, since the engine reads `\frac{d}{dx}` as a fraction. Nested inside a larger expression they are refused with a message.
+  - `λ` is reserved in cppmath, so it travels as another Greek letter and is put back in the response.
+  - cppmath's `\log` is the natural logarithm, so the keyboard's log key inserts `\log_{10}`.
 
 ### B2. Answer and steps (in the same window, below)
 - [ ] **An answer card:** `input_latex` and `answer_latex` in KaTeX, then the method and the notes.

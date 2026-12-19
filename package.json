@@ -8,14 +8,17 @@
     "engine:test": "node engine/test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "mathlive": "^0.111.4"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
   }
 }
