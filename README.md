@@ -1,6 +1,8 @@
 # cppmath-ui
 Symbolab-style frontend interface for my custom C++ math library, cppmath.
 
+**Try it: https://rayyanaamir22.github.io/cppmath-ui/**
+
 ![The calculator solving x² − 13x + 42 = 0, with the answer x = 6 or x = 7](public/demo.png)
 
 The [cppmath](https://github.com/rayyanaamir22/cppmath) engine is compiled to WebAssembly and runs in the browser, in a

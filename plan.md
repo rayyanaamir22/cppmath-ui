@@ -1,6 +1,6 @@
 # cppmath-ui plan
 
-_Status: **B0 to B2 done** (engine in the browser; the calculator; answers with steps) · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
+_Status: **B0 to B2 done, and deployed** (B4, except the link from the personal website); B3 is next · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
 
 A Symbolab-style web calculator for [cppmath](https://github.com/rayyanaamir22/cppmath)'s symbolic engine. You type a problem with a math keyboard, press Go, and get the answer with step-by-step working below it. The engine is compiled to WebAssembly and runs entirely in the browser, so the page needs no server and is hosted on GitHub Pages.
 
@@ -112,9 +112,8 @@ cppmath-ui/
 - [ ] Shareable links: `?op=solve&q=…`.
 
 ### B4. Deploy
-- [ ] A GitHub Actions workflow: install emsdk, run `engine/build.sh`, then `npm ci && npm run build`, and publish `web/dist` to Pages.
-  - Written: `.github/workflows/pages.yml`. It also runs both test suites, and deploys only from `main` when they pass. Tick this once the first deploy succeeds.
-  - Once, by hand: make the repo public (Pages needs that on a free account), and set Settings → Pages → Source to "GitHub Actions".
+- [x] A GitHub Actions workflow: install emsdk, run `engine/build.sh`, then `npm ci && npm run build`, and publish `web/dist` to Pages.
+  - `.github/workflows/pages.yml` publishes https://rayyanaamir22.github.io/cppmath-ui/. It also runs both test suites, and deploys only from `main` when they pass.
   - Emscripten is pinned there (`EMSCRIPTEN_VERSION`); raise it together with the local one.
 - [ ] Link it from the personal website's cppmath entry.
 
