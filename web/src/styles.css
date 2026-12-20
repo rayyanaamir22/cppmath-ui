@@ -47,7 +47,32 @@ math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) { displ
 #keyboard .ML__keyboard, #keyboard .MLK__backdrop { height: calc(var(--_keyboard-height) + 12px); }
 
 #status { color: var(--muted); font-size: 0.85rem; min-height: 1.2em; margin: 0.75rem 0; }
-.input { color: var(--muted); overflow-x: auto; overflow-y: hidden; }
-.answer { font-size: 1.3rem; background: white; border: 1px solid var(--line); border-radius: 8px; padding: 0.25rem 1rem; overflow-x: auto; overflow-y: hidden; }
-.method { color: var(--muted); font-size: 0.9rem; }
+.link { background: none; border: 0; padding: 0.25rem 0; color: var(--accent); font-size: 0.9rem; }
+.link:hover { text-decoration: underline; }
+#result { scroll-margin-top: 1rem; }
+
+.answer-card, .step { background: white; border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem 1rem; }
+.input, .answer, .step-math { overflow-x: auto; overflow-y: hidden; }
+.input { color: var(--muted); }
+.answer { font-size: 1.3rem; }
+.method, .notes { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
+.notes { padding-left: 1.2rem; }
+
+.steps-header { display: flex; align-items: baseline; gap: 1rem; margin: 1.5rem 0 0.5rem; }
+.steps-header h2 { font-size: 1.15rem; margin: 0 auto 0 0; }
+.no-steps { color: var(--muted); font-size: 0.9rem; }
+.step-list { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.step { counter-increment: step; }
+.step-title { margin: 0; font-weight: 600; }
+.step-title::before { content: counters(step, '.') '. '; color: var(--accent); }
+.step-math .katex-display { margin: 0.6rem 0; }
+.step summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 0.25rem 0; width: fit-content; list-style: none; }
+.step summary::-webkit-details-marker { display: none; }
+.step summary::before { content: ''; display: inline-block; width: 0.4em; height: 0.4em; margin: 0 0.6em 0.1em 0.1em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; }
+.step details[open] > summary::before { transform: rotate(45deg); }
+.why p { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.substeps > .step-list { margin: 0.4rem 0 0.25rem; padding-left: 0.75rem; border-left: 2px solid var(--line); }
+.substeps .step { border: 0; padding: 0.25rem 0; }
+@media (prefers-reduced-motion: reduce) { .step summary::before { transition: none; } }
+
 .error { color: #b00020; }

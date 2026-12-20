@@ -1,5 +1,4 @@
 // Page wiring: operation tabs and their fields, the math input and its keyboard, Go, and the answer.
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { MathfieldElement } from 'mathlive';
 import './styles.css';
@@ -7,6 +6,7 @@ import { layouts } from './keyboard';
 import { InputError, prepare, type Prepared } from './latex';
 import { OPERATION_INFO, type Field } from './operations';
 import { Solver } from './solver';
+import { el, math, renderAnswer, tex } from './steps';
 import { OPERATIONS, type Operation, type Options } from './types';
 
 MathfieldElement.fontsDirectory = null; // MathLive uses the KaTeX fonts, which katex.min.css already loads
@@ -26,18 +26,6 @@ const keyboard = $('keyboard');
 const toggle = $<HTMLButtonElement>('toggle-keyboard');
 const status = $('status');
 const result = $('result');
-
-const tex = (latex: string, displayMode = true) =>
-  katex.renderToString(latex, { displayMode, throwOnError: false, strict: false });
-
-/** An element holding KaTeX's HTML, or plain text (engine messages are never parsed as HTML). */
-const el = (tag: string, className: string, content: { html: string } | { text: string }) => {
-  const node = document.createElement(tag);
-  node.className = className;
-  if ('html' in content) node.innerHTML = content.html;
-  else node.textContent = content.text;
-  return node;
-};
 
 // ---- operation tabs and fields ------------------------------------------------------------------------------------
 
@@ -127,9 +115,9 @@ function selectOperation(next: Operation) {
   prompt.textContent = info.prompt;
   fields.replaceChildren(...info.fields.map(makeField));
   examples.replaceChildren(
-    el('span', 'try', { text: 'Try:' }),
+    el('span', 'try', 'Try:'),
     ...info.examples.map((example) => {
-      const chip = el('button', 'chip', { html: tex(example.latex, false) }) as HTMLButtonElement;
+      const chip = el('button', 'chip', math('span', '', example.latex));
       chip.type = 'button';
       // Two examples can share a formula, so say what the fields add.
       const { lower, upper, point, side, var: v } = example.options ?? {};
@@ -149,7 +137,7 @@ function selectOperation(next: Operation) {
 }
 
 for (const name of OPERATIONS) {
-  const tab = el('button', '', { text: OPERATION_INFO[name].label }) as HTMLButtonElement;
+  const tab = el('button', '', OPERATION_INFO[name].label);
   tab.type = 'button';
   tab.id = `tab-${name}`;
   tab.dataset.op = name;
@@ -194,6 +182,18 @@ solver.ready.then(
   (e: Error) => { status.textContent = e.message; status.classList.add('error'); },
 );
 
+function reveal(block: ScrollLogicalPosition) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  result.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block });
+}
+
+function showError(message: string) {
+  const p = el('p', 'error', message);
+  p.setAttribute('role', 'alert');
+  result.append(p);
+  reveal('nearest');
+}
+
 async function submit() {
   if (go.disabled || !form.reportValidity()) return;
   let problem: Prepared;
@@ -202,7 +202,7 @@ async function submit() {
   } catch (e) {
     if (!(e instanceof InputError)) throw e;
     clearResult();
-    result.append(el('p', 'error', { text: e.message }));
+    showError(e.message);
     return;
   }
   if (problem.op !== op) selectOperation(problem.op); // d/dx, ∫ or lim typed on Solve or Simplify
@@ -220,12 +220,12 @@ async function submit() {
   const r = problem.restore(response);
   if (!r.ok) {
     // The engine's line:column refers to its own spelling of the input, so it would only mislead here.
-    result.append(el('p', 'error', { text: r.error.replace(/^\d+:\d+: /, '') }));
+    showError(r.error.replace(/^\d+:\d+: /, ''));
     return;
   }
   status.textContent = `Done in ${ms.toFixed(0)} ms.`;
-  result.append(el('div', 'input', { html: tex(r.input_latex) }), el('div', 'answer', { html: tex(r.answer_latex) }));
-  if (r.method) result.append(el('p', 'method', { text: r.method }));
+  result.append(...renderAnswer(r));
+  reveal('start');
 }
 
 form.addEventListener('submit', (e) => { e.preventDefault(); void submit(); });
