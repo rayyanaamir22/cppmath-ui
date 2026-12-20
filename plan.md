@@ -1,6 +1,6 @@
 # cppmath-ui plan
 
-_Status: **B0 and B1 done** (engine in the browser; the calculator) · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
+_Status: **B0 to B2 done** (engine in the browser; the calculator; answers with steps) · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
 
 A Symbolab-style web calculator for [cppmath](https://github.com/rayyanaamir22/cppmath)'s symbolic engine. You type a problem with a math keyboard, press Go, and get the answer with step-by-step working below it. The engine is compiled to WebAssembly and runs entirely in the browser, so the page needs no server and is hosted on GitHub Pages.
 
@@ -67,7 +67,6 @@ cppmath-ui/
 - [x] Write `engine/build.sh` (`brew install emscripten`):
   - flags: `em++ -std=c++17 -O2 -fexceptions --bind -sMODULARIZE -sEXPORT_ES6 -sALLOW_MEMORY_GROWTH`, with `-Iengine/cppmath/include`;
   - sources: the set cppmath's Makefile links for `test_api` (`API_SRC`): `src/core/**`, the `src/sets` classes, `src/algebra/*`, big integers and rationals, the numerics, calculus, solve, diffeq and api sources, and `src/linalg/vector.cpp` and `src/linalg/banded.cpp`;
-  - `-include string`: `src/numerics/ode.cpp` and `src/linalg/banded.cpp` use `std::to_string` without including `<string>` (fine with libstdc++, not with Emscripten's libc++). Drop it once cppmath fixes the includes;
   - leave out `src/linalg/matmul.cpp`: it uses `std::thread`, and threads in WASM need special server headers.
 - [x] Have `src/worker.ts` load the module and answer `{op, input, options}` messages with the parsed JSON, so a slow numerical solve never freezes the page.
 - [x] **Done when:** a bare page solves `x^2 = 2` and renders `answer_latex` with KaTeX.
@@ -99,12 +98,12 @@ cppmath-ui/
   - cppmath's `\log` is the natural logarithm, so the keyboard's log key inserts `\log_{10}`.
 
 ### B2. Answer and steps (in the same window, below)
-- [ ] **An answer card:** `input_latex` and `answer_latex` in KaTeX, then the method and the notes.
-- [ ] **A scrollable list of step cards.** Each card shows the title (with its inline `$…$` maths rendered), the typeset `latex`, and the `detail` behind a toggle.
+- [x] **An answer card:** `input_latex` and `answer_latex` in KaTeX, then the method and the notes.
+- [x] **A scrollable list of step cards.** Each card shows the title (with its inline `$…$` maths rendered), the typeset `latex`, and the `detail` behind a toggle.
   - Sub-steps collapse under a chevron, as in Symbolab.
   - "Show all steps" / "Hide steps".
   - Smooth scroll to the answer.
-- [ ] **Errors** shown inline, with the engine's message.
+- [x] **Errors** shown inline, with the engine's message.
 
 ### B3. Polish
 - [ ] A history of recent problems (localStorage).
@@ -114,6 +113,9 @@ cppmath-ui/
 
 ### B4. Deploy
 - [ ] A GitHub Actions workflow: install emsdk, run `engine/build.sh`, then `npm ci && npm run build`, and publish `web/dist` to Pages.
+  - Written: `.github/workflows/pages.yml`. It also runs both test suites, and deploys only from `main` when they pass. Tick this once the first deploy succeeds.
+  - Once, by hand: make the repo public (Pages needs that on a free account), and set Settings → Pages → Source to "GitHub Actions".
+  - Emscripten is pinned there (`EMSCRIPTEN_VERSION`); raise it together with the local one.
 - [ ] Link it from the personal website's cppmath entry.
 
 ### Later

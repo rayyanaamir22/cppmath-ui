@@ -1,0 +1,84 @@
+# Builds the engine and the site, tests both, and publishes main to GitHub Pages:
+# https://rayyanaamir22.github.io/cppmath-ui/
+# Needs Settings → Pages → Source set to "GitHub Actions", once.
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:          # builds and tests, without deploying
+  workflow_dispatch:     # a button on the Actions tab
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the run it replaces. main always finishes, so a deploy is never cut short.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  EMSCRIPTEN_VERSION: 7.0.5
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }   # engine/cppmath, at its pinned commit
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # The compiled engine depends only on these files, so most UI changes can reuse it.
+      - name: Look for a compiled engine
+        id: engine
+        uses: actions/cache@v6
+        with:
+          path: |
+            web/src/engine/cppmath.js
+            web/src/engine/cppmath.wasm
+          key: engine-${{ env.EMSCRIPTEN_VERSION }}-${{ hashFiles('engine/build.sh', 'engine/bindings.cpp', 'engine/cppmath/src/**', 'engine/cppmath/include/cppmath/**') }}
+
+      - name: Install Emscripten
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: emscripten-core/setup-emsdk@v16
+        with:
+          version: ${{ env.EMSCRIPTEN_VERSION }}
+
+      - name: Build the engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: engine/build.sh
+
+      - name: Test the engine
+        run: node engine/test.mjs
+
+      - run: npm ci
+      - name: Test the page's LaTeX and steps
+        run: npm test
+      - name: Build the site
+        run: npm run build
+
+      - name: Upload the site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write   # proves to Pages that the site came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
