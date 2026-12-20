@@ -12,6 +12,7 @@ export interface Options {
   upper?: string;
   order?: number;
   assumptions?: string[];
+  syntax?: 'latex' | 'plain' | 'auto';
 }
 
 export interface Step {

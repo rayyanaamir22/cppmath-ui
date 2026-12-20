@@ -36,9 +36,7 @@ SOURCES=(
     src/api/api.cpp src/api/json.cpp
 )
 
-# `-include string`: src/numerics/ode.cpp and src/linalg/banded.cpp use std::to_string without including <string>,
-# which libstdc++ pulls in transitively and Emscripten's libc++ doesn't. Drop it once cppmath includes it itself.
-CXXFLAGS=(-std=c++17 "$OPT" -fexceptions -Iinclude -include string)
+CXXFLAGS=(-std=c++17 "$OPT" -fexceptions -Iinclude)
 mkdir -p "$OBJ" "$OUT"
 
 # Compile each source to engine/build/<path with / as __>.o, in parallel; skip objects newer than their source and

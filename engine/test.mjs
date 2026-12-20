@@ -27,7 +27,7 @@ const cases = [
 for (const [op, input, options, answer] of cases) {
   const r = run(op, input, options);
   const good = r.ok && r.error === '' && r.answer_latex === answer && r.input_latex !== ''
-    && (op === 'ode' || r.steps.length > 0);
+    && r.steps.length > 0;
   check(`${op}: ${input}`, good, `got ${JSON.stringify({ ok: r.ok, answer_latex: r.answer_latex, error: r.error, steps: r.steps?.length })}`);
 }
 

@@ -70,7 +70,7 @@ function normalise(latex: string): string[] {
   if (/\\placeholder/.test(latex)) throw new InputError('Fill in the empty box first.');
   const text = latex
     .replace(/\\mathrm\{d\}/g, '\\differentialD ')
-    .replace(/\\(?:operatorname|mathrm)\{(sin|cos|tan|sinh|cosh|arcsin|arccos|arctan|exp|ln|log)\}/g, '\\$1 ')
+    .replace(/\\(?:operatorname|mathrm)\{(sin|cos|tan|sinh|cosh|arcsin|arccos|arctan|exp|ln|log|sec|csc|cot|tanh)\}/g, '\\$1 ')
     .replace(/\^\{?((?:\\prime|\\doubleprime|'|\s)+)\}?/g, (_, p: string) => p.replace(/\\doubleprime/g, "''").replace(/\\prime|\s/g, (m) => (m === '\\prime' ? "'" : '')))
     .replace(/\\(?:left|right|mleft|mright)\s*\./g, ' ');
   const out = split(text).filter((t) => !DROPPED.has(t)).map((t) => RENAMED[t] ?? t);
@@ -189,10 +189,6 @@ function separateStatements(tokens: string[]): string[] {
   });
 }
 
-// The engine reads text as LaTeX only if it sees a command or a braced script; in its plain syntax xy is one name and
-// x^23 is x to the 23. A trailing thin space settles it. Infinity is matched literally, so it stays bare.
-const asLatex = (text: string) => (/^[+-]?\\infty$/.test(text) ? text : `${text}\\,`);
-
 /** A variable as the engine names it: `\theta`, `theta` and `θ` are all θ. */
 function variableName(text: string): string {
   const t = text.trim();
@@ -254,8 +250,9 @@ export function prepare(op: Operation, latex: string, fields: Options = {}): Pre
     restore = (r) => unswap(r) as EngineResponse;
   }
 
-  for (const key of ['point', 'lower', 'upper'] as const) if (options[key]) options[key] = asLatex(options[key]!);
   for (const key of Object.keys(options) as (keyof Options)[])
     if (options[key] === undefined || options[key] === '') delete options[key];
-  return { op, input: asLatex(input), options, restore };
+  // Left to guess, the engine reads xy as one name and x^23 as x to the 23, for want of a command or a braced script.
+  options.syntax = 'latex';
+  return { op, input, options, restore };
 }
