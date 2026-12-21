@@ -3,27 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A step-by-step symbolic calculator: solve equations, simplify, differentiate, integrate, take limits, expand Taylor series and solve ODEs, in your browser." />
     <link rel="icon" href="data:," />
     <title>cppmath calculator</title>
+    <script>
+      // The theme before the first paint, so a dark theme doesn't flash light (themes.ts takes over after).
+      {
+        const ids = ['byrne', 'chalk', 'clay', 'blueprint'];
+        let id = null;
+        try { id = localStorage.getItem('cppmath-ui:theme'); } catch {}
+        if (!ids.includes(id)) id = 'chalk';
+        document.documentElement.dataset.theme = id;
+      }
+    </script>
   </head>
-  <body theme="light">
-    <main>
-      <h1>cppmath</h1>
-      <div id="tabs" role="tablist" aria-label="Operation"></div>
-      <form id="form" role="tabpanel">
-        <p id="prompt"></p>
-        <div class="problem">
-          <math-field id="input" aria-label="Problem" aria-describedby="prompt"></math-field>
-          <button id="go" type="submit" disabled>Go</button>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg class="emblem" viewBox="0 0 120 100" aria-hidden="true">
+          <rect class="e3" x="52" y="34" width="46" height="46" />
+          <circle class="e1" cx="40" cy="44" r="26" />
+          <path class="e2" d="M14 86 L58 86 L36 50 Z" />
+        </svg>
+        <div>
+          <h1>cppmath</h1>
+          <p class="tagline">Solve, simplify, differentiate, integrate, take limits, expand series and solve ODEs, with every step shown.</p>
         </div>
-        <div id="fields"></div>
-        <div id="examples"></div>
-      </form>
-      <button id="toggle-keyboard" type="button" aria-controls="keyboard" aria-expanded="true">Hide keyboard</button>
-      <div id="keyboard"></div>
-      <p id="status" role="status">Loading the engine…</p>
-      <div id="result"></div>
-    </main>
+      </div>
+      <div class="settings">
+        <button id="settings-button" type="button" aria-expanded="false" aria-controls="settings-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2.2" /><circle cx="8" cy="17" r="2.2" /></svg>
+          Settings
+        </button>
+        <div id="settings-panel" hidden>
+          <fieldset>
+            <legend>Theme</legend>
+            <div id="themes"></div>
+          </fieldset>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <div id="tabs" role="tablist" aria-label="Operation"></div>
+        <form id="form" role="tabpanel">
+          <p id="prompt"></p>
+          <div class="problem">
+            <math-field id="input" aria-label="Problem" aria-describedby="prompt"></math-field>
+            <button id="go" type="submit" disabled>Go</button>
+          </div>
+          <div id="fields"></div>
+          <div id="examples"></div>
+        </form>
+        <button id="toggle-keyboard" class="link" type="button" aria-controls="keyboard" aria-expanded="true">Hide keyboard</button>
+        <div id="keyboard"></div>
+        <p id="status" role="status">Loading the engine…</p>
+        <div id="result"></div>
+      </main>
+
+      <aside class="recent" aria-labelledby="recent-title">
+        <div class="recent-head">
+          <h2 id="recent-title">Recent</h2>
+          <button id="clear-history" class="link" type="button" hidden>Clear</button>
+        </div>
+        <p id="history-empty">Problems you solve are kept here, in this browser only.</p>
+        <ol id="history"></ol>
+      </aside>
+    </div>
+
+    <footer>
+      Runs entirely in your browser: <a href="https://github.com/rayyanaamir22/cppmath">cppmath</a>, a C++ library, compiled to
+      WebAssembly. <a href="https://github.com/rayyanaamir22/cppmath-ui">Source</a>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

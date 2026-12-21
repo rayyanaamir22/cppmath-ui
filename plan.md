@@ -1,6 +1,6 @@
 # cppmath-ui plan
 
-_Status: **B0 to B2 done, and deployed** (B4, except the link from the personal website); B3 is next · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
+_Status: **B0 to B4 done, and deployed**, except B4's link from the personal website · tracks [cppmath issue #25](https://github.com/rayyanaamir22/cppmath/issues/25)_
 
 A Symbolab-style web calculator for [cppmath](https://github.com/rayyanaamir22/cppmath)'s symbolic engine. You type a problem with a math keyboard, press Go, and get the answer with step-by-step working below it. The engine is compiled to WebAssembly and runs entirely in the browser, so the page needs no server and is hosted on GitHub Pages.
 
@@ -106,10 +106,12 @@ cppmath-ui/
 - [x] **Errors** shown inline, with the engine's message.
 
 ### B3. Polish
-- [ ] A history of recent problems (localStorage).
-- [ ] Dark mode, and a responsive layout for phones.
-- [ ] Copy the answer as LaTeX.
-- [ ] Shareable links: `?op=solve&q=…`.
+- [x] A history of recent problems (localStorage).
+- [x] Dark mode, and a responsive layout for phones.
+- [x] Copy the answer as LaTeX.
+- [x] Shareable links: `?op=solve&q=…`.
+  - Themes, one per way of writing maths down: Byrne (the red, yellow and blue of Byrne's Euclid, 1847), Chalkboard, Clay tablet (Plimpton 322) and Blueprint. Chalkboard, a dark theme, is the default; the others are under Settings. Fonts are self-hosted (Fontsource) and load only for the theme in use.
+  - The links carry `op`, `q` (the LaTeX) and the operation's own fields (`var`, `lower`, `upper`, `point`, `side`, `order`); a link solves on arrival. The history keeps the last 20 problems, in this browser only.
 
 ### B4. Deploy
 - [x] A GitHub Actions workflow: install emsdk, run `engine/build.sh`, then `npm ci && npm run build`, and publish `web/dist` to Pages.

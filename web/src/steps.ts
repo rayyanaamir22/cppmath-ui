@@ -49,11 +49,12 @@ function stepList(steps: Step[]): HTMLOListElement {
   }));
 }
 
-function answerCard(r: EngineResponse): HTMLElement {
+function answerCard(r: EngineResponse, actions: HTMLElement[]): HTMLElement {
   const card = el('section', 'answer-card', math('div', 'input', r.input_latex), math('div', 'answer', r.answer_latex));
   card.setAttribute('aria-label', 'Answer');
   if (r.method) card.append(el('p', 'method', 'Method: ', prose('span', '', r.method)));
   if (r.notes.length) card.append(el('ul', 'notes', ...r.notes.map((n) => prose('li', '', n))));
+  if (actions.length) card.append(el('div', 'card-actions', ...actions));
   return card;
 }
 
@@ -95,5 +96,6 @@ function stepsSection(steps: Step[]): HTMLElement {
   return section;
 }
 
-/** The answer card and the steps, for a response with `ok` true. */
-export const renderAnswer = (r: EngineResponse): HTMLElement[] => [answerCard(r), stepsSection(r.steps)];
+/** The answer card, with `actions` (buttons) at its foot, and the steps, for a response with `ok` true. */
+export const renderAnswer = (r: EngineResponse, actions: HTMLElement[] = []): HTMLElement[] =>
+  [answerCard(r, actions), stepsSection(r.steps)];

@@ -3,6 +3,8 @@ import 'katex/dist/katex.min.css';
 import { MathfieldElement } from 'mathlive';
 import './styles.css';
 import { layouts } from './keyboard';
+import { HISTORY_KEY, fromQuery, readHistory, remember, toQuery, type Saved } from './saved';
+import { THEMES, THEME_KEY, applyTheme, resolve, type Theme } from './themes';
 import { InputError, prepare, type Prepared } from './latex';
 import { OPERATION_INFO, type Field } from './operations';
 import { Solver } from './solver';
@@ -26,6 +28,53 @@ const keyboard = $('keyboard');
 const toggle = $<HTMLButtonElement>('toggle-keyboard');
 const status = $('status');
 const result = $('result');
+const themes = $('themes');
+const historyList = $('history');
+const historyEmpty = $('history-empty');
+const clearHistory = $<HTMLButtonElement>('clear-history');
+
+/** localStorage, which a private window or a blocked site may refuse. */
+const store = {
+  get: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* kept for this visit only */ } },
+};
+
+// ---- settings: the theme -------------------------------------------------------------------------------------------
+
+const settingsButton = $<HTMLButtonElement>('settings-button');
+const settingsPanel = $('settings-panel');
+
+function pickTheme(theme: Theme) {
+  store.set(THEME_KEY, theme.id);
+  applyTheme(theme);
+}
+
+const current = resolve(store.get(THEME_KEY));
+for (const t of THEMES) {
+  // Each option wears its own theme (data-theme), as a preview.
+  const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'theme', value: t.id, checked: t.id === current.id });
+  radio.id = `theme-${t.id}`;
+  radio.addEventListener('change', () => pickTheme(t));
+  const label = el('label', 'theme', radio, el('span', 'theme-name', t.name), el('span', 'theme-about', t.about));
+  label.dataset.theme = t.id;
+  themes.append(label);
+}
+applyTheme(current);
+
+function openSettings(open: boolean) {
+  settingsPanel.hidden = !open;
+  settingsButton.setAttribute('aria-expanded', String(open));
+  if (open) (themes.querySelector('input:checked') as HTMLInputElement).focus();
+}
+settingsButton.addEventListener('click', () => openSettings(settingsPanel.hidden !== false));
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || settingsPanel.hidden) return;
+  openSettings(false);
+  settingsButton.focus();
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!settingsPanel.hidden && !(e.target as Element).closest('.settings')) openSettings(false);
+});
 
 // ---- operation tabs and fields ------------------------------------------------------------------------------------
 
@@ -125,15 +174,21 @@ function selectOperation(next: Operation) {
         : point !== undefined ? `,\\;x\\to ${point}${side === 'right' ? '^{+}' : ''}` : v ? `,\\;d${v}` : '';
       if (extra && op !== 'taylor') chip.innerHTML = tex(example.latex + extra, false);
       chip.addEventListener('click', () => {
-        fields.replaceChildren(...info.fields.map(makeField)); // back to the defaults
-        setFields(example.options ?? {});
-        input.value = example.latex;
+        load({ op, latex: example.latex, options: example.options ?? {} });
         void submit();
       });
       return chip;
     }),
   );
   clearResult();
+}
+
+/** Puts a saved problem in the page, on its tab, with its fields. */
+function load(s: Saved) {
+  if (s.op !== op) selectOperation(s.op);
+  else fields.replaceChildren(...OPERATION_INFO[op].fields.map(makeField)); // back to the defaults
+  setFields(s.options);
+  input.value = s.latex;
 }
 
 for (const name of OPERATIONS) {
@@ -178,7 +233,12 @@ const solver = new Solver();
 const updateGo = () => { go.disabled = !engineReady || solving; };
 
 solver.ready.then(
-  () => { engineReady = true; status.textContent = ''; updateGo(); },
+  () => {
+    engineReady = true;
+    status.textContent = '';
+    updateGo();
+    if (linked) void submit(); // a shared link solves on arrival
+  },
   (e: Error) => { status.textContent = e.message; status.classList.add('error'); },
 );
 
@@ -194,11 +254,66 @@ function showError(message: string) {
   reveal('nearest');
 }
 
+// ---- history, links and copying ----------------------------------------------------------------------------------
+
+let recent = readHistory(store.get(HISTORY_KEY));
+
+function showHistory() {
+  historyList.replaceChildren(...recent.map((h) => {
+    const b = el('button', '', el('span', 'recent-op', OPERATION_INFO[h.op].label), math('span', 'recent-math', h.latex, false));
+    b.type = 'button';
+    b.setAttribute('aria-label', `${OPERATION_INFO[h.op].label}: ${h.latex}`);
+    b.addEventListener('click', () => {
+      load(h);
+      void submit();
+    });
+    return el('li', '', b);
+  }));
+  historyEmpty.hidden = recent.length > 0;
+  clearHistory.hidden = recent.length === 0;
+}
+clearHistory.addEventListener('click', () => {
+  recent = [];
+  store.set(HISTORY_KEY, '[]');
+  showHistory();
+});
+showHistory();
+
+async function copy(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // No clipboard access (an insecure page, or a refusal): copy from a hidden text box instead.
+    const box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+    box.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    return ok;
+  }
+}
+
+function copyButton(label: string, text: () => string): HTMLButtonElement {
+  const b = el('button', 'link', label);
+  b.type = 'button';
+  b.addEventListener('click', async () => {
+    b.textContent = (await copy(text())) ? 'Copied' : 'Could not copy';
+    setTimeout(() => { b.textContent = label; }, 1600);
+  });
+  return b;
+}
+
+const linked = fromQuery(location.search);
+
 async function submit() {
   if (go.disabled || !form.reportValidity()) return;
   let problem: Prepared;
+  let entry: Saved;
   try {
-    problem = prepare(op, input.value, readFields());
+    entry = { op, latex: input.value, options: readFields() };
+    problem = prepare(entry.op, entry.latex, entry.options);
   } catch (e) {
     if (!(e instanceof InputError)) throw e;
     clearResult();
@@ -224,7 +339,12 @@ async function submit() {
     return;
   }
   status.textContent = `Done in ${ms.toFixed(0)} ms.`;
-  result.append(...renderAnswer(r));
+  recent = remember(recent, entry);
+  store.set(HISTORY_KEY, JSON.stringify(recent));
+  showHistory();
+  const link = `${location.origin}${location.pathname}${toQuery(entry)}`;
+  history.replaceState(null, '', link);
+  result.append(...renderAnswer(r, [copyButton('Copy answer as LaTeX', () => r.answer_latex), copyButton('Copy link', () => link)]));
   reveal('start');
 }
 
@@ -232,5 +352,6 @@ form.addEventListener('submit', (e) => { e.preventDefault(); void submit(); });
 
 setUpMathField(input);
 selectOperation('solve');
+if (linked) load(linked);
 showKeyboard(true);
 input.focus();
