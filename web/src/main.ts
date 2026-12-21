@@ -3,7 +3,7 @@ import 'katex/dist/katex.min.css';
 import { MathfieldElement } from 'mathlive';
 import './styles.css';
 import { layouts } from './keyboard';
-import { HISTORY_KEY, fromQuery, readHistory, remember, toQuery, type Saved } from './saved';
+import { HISTORY_KEY, fromQuery, problem as savedProblem, readHistory, remember, toQuery, type Saved } from './saved';
 import { THEMES, THEME_KEY, applyTheme, resolve, type Theme } from './themes';
 import { InputError, prepare, type Prepared } from './latex';
 import { OPERATION_INFO, type Field } from './operations';
@@ -61,19 +61,77 @@ for (const t of THEMES) {
 }
 applyTheme(current);
 
+// The panel lists the settings (only the theme, for now); the theme opens its own list.
+const settingsMenu = $('settings-menu');
+const themeMenu = $('theme-menu');
+const openThemes = $<HTMLButtonElement>('open-themes');
+const themeCurrent = $('theme-current');
+themeCurrent.textContent = current.name;
+
+function showThemes(show: boolean) {
+  settingsMenu.hidden = show;
+  themeMenu.hidden = !show;
+  openThemes.setAttribute('aria-expanded', String(show));
+  if (show) (themes.querySelector('input:checked') as HTMLInputElement).focus();
+  else openThemes.focus();
+}
+openThemes.addEventListener('click', () => showThemes(true));
+$('close-themes').addEventListener('click', () => showThemes(false));
+themes.addEventListener('change', () => { themeCurrent.textContent = resolve(store.get(THEME_KEY)).name; });
+
 function openSettings(open: boolean) {
   settingsPanel.hidden = !open;
   settingsButton.setAttribute('aria-expanded', String(open));
-  if (open) (themes.querySelector('input:checked') as HTMLInputElement).focus();
+  settingsMenu.hidden = false;
+  themeMenu.hidden = true;
+  openThemes.setAttribute('aria-expanded', 'false');
+  if (open) openThemes.focus();
 }
 settingsButton.addEventListener('click', () => openSettings(settingsPanel.hidden !== false));
+
+// ---- recent problems: a drawer on the left, folded into a tab -------------------------------------------------------
+
+const RECENT_KEY = 'cppmath-ui:recent-open';
+const drawer = $('recent');
+const recentTab = $<HTMLButtonElement>('recent-tab');
+const recentClose = $<HTMLButtonElement>('recent-close');
+// Where the drawer fits beside the centred calculator, it can stay open; elsewhere it floats over it.
+const roomy = matchMedia('(min-width: 1460px)');
+
+function openRecent(open: boolean, remember = true) {
+  drawer.hidden = !open;
+  recentTab.hidden = open;
+  recentTab.setAttribute('aria-expanded', String(open));
+  if (remember && roomy.matches) store.set(RECENT_KEY, String(open));
+}
+recentTab.addEventListener('click', () => {
+  openRecent(true);
+  recentClose.focus();
+});
+recentClose.addEventListener('click', () => {
+  openRecent(false);
+  recentTab.focus();
+});
+// Open at the start where there is room (unless minimized there before); folded where it would cover the calculator.
+const startRecent = () => openRecent(roomy.matches && store.get(RECENT_KEY) !== 'false', false);
+roomy.addEventListener('change', startRecent);
+startRecent();
+
+// Escape, and a click elsewhere, close the settings, and the drawer where it covers the calculator.
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || settingsPanel.hidden) return;
-  openSettings(false);
-  settingsButton.focus();
+  if (e.key !== 'Escape') return;
+  if (!settingsPanel.hidden) {
+    openSettings(false);
+    settingsButton.focus();
+  } else if (!drawer.hidden && !roomy.matches) {
+    openRecent(false);
+    recentTab.focus();
+  }
 });
 document.addEventListener('pointerdown', (e) => {
-  if (!settingsPanel.hidden && !(e.target as Element).closest('.settings')) openSettings(false);
+  const target = e.target as Element;
+  if (!settingsPanel.hidden && !target.closest('.settings')) openSettings(false);
+  if (!drawer.hidden && !roomy.matches && !target.closest('#recent, #recent-tab')) openRecent(false);
 });
 
 // ---- operation tabs and fields ------------------------------------------------------------------------------------
@@ -265,12 +323,14 @@ function showHistory() {
     b.setAttribute('aria-label', `${OPERATION_INFO[h.op].label}: ${h.latex}`);
     b.addEventListener('click', () => {
       load(h);
+      if (!roomy.matches) openRecent(false); // out of the way of the answer
       void submit();
     });
     return el('li', '', b);
   }));
   historyEmpty.hidden = recent.length > 0;
   clearHistory.hidden = recent.length === 0;
+  $('recent-count').textContent = recent.length ? String(recent.length) : '';
 }
 clearHistory.addEventListener('click', () => {
   recent = [];
@@ -312,7 +372,7 @@ async function submit() {
   let problem: Prepared;
   let entry: Saved;
   try {
-    entry = { op, latex: input.value, options: readFields() };
+    entry = savedProblem(op, input.value, readFields());
     problem = prepare(entry.op, entry.latex, entry.options);
   } catch (e) {
     if (!(e instanceof InputError)) throw e;

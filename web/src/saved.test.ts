@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { HISTORY_SIZE, fromQuery, readHistory, remember, toQuery, type Saved } from './saved';
+import { HISTORY_SIZE, fromQuery, problem, readHistory, remember, toQuery, type Saved } from './saved';
 
 const integral: Saved = { op: 'integral', latex: '\\sin x+\\frac{1}{2}', options: { var: 'x', lower: '0', upper: '\\pi' } };
 
@@ -34,6 +34,15 @@ describe('history', () => {
     for (let i = 0; i < HISTORY_SIZE + 5; ++i) h = remember(h, p(`x=${i}`));
     expect(h).toHaveLength(HISTORY_SIZE);
     expect(h[0].latex).toBe(`x=${HISTORY_SIZE + 4}`);
+  });
+  test('empty fields make no difference', () => {
+    const typed = problem('integral', 'x', { var: '', lower: '', upper: '' });
+    expect(typed).toEqual({ op: 'integral', latex: 'x', options: {} });
+    expect(remember([{ op: 'integral', latex: 'x', options: {} }], typed)).toHaveLength(1);
+  });
+  test('duplicates already stored are merged, keeping the newest place', () => {
+    const stored = [p('a'), { ...p('b'), options: { var: '' } }, p('b'), p('a')];
+    expect(readHistory(JSON.stringify(stored)).map((h) => h.latex)).toEqual(['a', 'b']);
   });
   test('stored text is checked', () => {
     expect(readHistory(JSON.stringify([integral, { op: 'evil', latex: 'x' }, null, 5]))).toEqual([integral]);

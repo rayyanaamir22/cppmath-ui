@@ -35,6 +35,10 @@ function saved(op: unknown, latex: unknown, raw: Record<string, unknown>): Saved
   return { op: op as Operation, latex, options: clean(op as Operation, raw) };
 }
 
+/** A problem from the page, without the fields left empty, so the same problem is always saved the same way. */
+export const problem = (op: Operation, latex: string, options: Options): Saved =>
+  ({ op, latex, options: clean(op, options as Record<string, unknown>) });
+
 // ---- links ----------------------------------------------------------------------------------------------------------
 
 export function toQuery(s: Saved): string {
@@ -67,7 +71,7 @@ export function readHistory(text: string | null): Saved[] {
     return list
       .map((h) => (h && typeof h === 'object' ? saved(h.op, h.latex, h.options ?? {}) : null))
       .filter((h): h is Saved => h !== null)
-      .slice(0, HISTORY_SIZE);
+      .reduceRight<Saved[]>(remember, []); // oldest first, so each problem keeps its newest place
   } catch {
     return [];
   }

@@ -66,26 +66,36 @@ h1, h2 { font-family: var(--title); font-weight: var(--title-weight); line-heigh
 .link { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; color: var(--muted); font-size: 0.95rem; text-decoration: underline; text-underline-offset: 0.2em; }
 .link:hover { color: var(--ink); }
 
-.top, .layout, footer { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(4vw, 16px); }
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.75rem 1.25rem; }
-.brand { display: flex; align-items: center; gap: 1rem; }
-.emblem { width: 72px; flex: none; }
-.emblem * { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
-.e1 { fill: var(--e1); } .e2 { fill: var(--e2); } .e3 { fill: var(--e3); }
-h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0; }
-.tagline { margin: 0.35rem 0 0; color: var(--muted); max-width: 38em; font-size: 1rem; }
+/* ---- the bar: logo and title, settings ----------------------------------------------------------------------- */
 
-/* Settings: a button, and a panel under it. */
-.settings { position: relative; margin-left: auto; } /* on the right, also when it wraps under the title */
-#settings-button { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 0.9rem; background: var(--surface); border: var(--border); border-radius: var(--radius); font-size: 1rem; }
-#settings-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-#settings-button[aria-expanded='true'] { background: var(--ink); color: var(--bg); }
-#settings-panel {
-  position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 10; width: min(22rem, calc(100vw - 32px));
-  background: var(--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow), 0 12px 32px rgb(0 0 0 / 0.25); padding: 0.75rem;
+:root { --bar-h: 64px; --drawer-w: 300px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bar {
+  position: sticky; top: 0; z-index: 30; height: var(--bar-h);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding-inline: max(2vw, 16px); background: var(--surface); border-bottom: var(--border);
 }
-#settings-panel fieldset { border: 0; margin: 0; padding: 0; }
-#settings-panel legend { color: var(--muted); font-size: 0.95rem; padding: 0 0 0.5rem; }
+.brand { display: flex; align-items: center; gap: 0.75rem; }
+.emblem { width: 46px; flex: none; }
+.emblem * { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.e1 { fill: var(--e1); } .e2 { fill: var(--e2); } .e3 { fill: var(--e3); }
+h1 { font-size: 2rem; margin: 0; }
+.icon-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--radius); }
+.icon-button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.icon-button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.chevron { font-size: 1.5rem; line-height: 1; }
+
+.settings { position: relative; }
+#settings-button[aria-expanded='true'] { background: var(--ink); color: var(--surface); }
+#settings-panel {
+  position: absolute; right: 0; top: calc(100% + 0.4rem); width: min(22rem, calc(100vw - 32px));
+  background: var(--surface); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow), 0 12px 32px rgb(0 0 0 / 0.25); padding: 0.5rem;
+}
+.menu-item, .menu-back { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 44px; padding: 0.4rem 0.75rem; background: none; border: 0; border-radius: var(--radius); text-align: left; font-size: 1rem; }
+.menu-item:hover, .menu-back:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.menu-value { margin-left: auto; color: var(--muted); }
+.menu-back { font-weight: 600; margin-bottom: 0.25rem; }
+#settings-panel fieldset { border: 0; margin: 0; padding: 0 0.25rem 0.25rem; }
 #themes { display: grid; gap: 0.5rem; --ring: var(--ink); }
 /* Each option wears its own theme (its data-theme picks up the variables above), as a preview. */
 .theme {
@@ -99,19 +109,48 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0; }
 .theme:has(input:checked) { outline: 3px solid var(--ring); outline-offset: 2px; }
 .theme:has(input:focus-visible) { outline: 3px solid var(--hi); outline-offset: 2px; }
 
-.layout { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 3rem; }
-@media (min-width: 1080px) { .layout { grid-template-columns: minmax(0, 1fr) 280px; } }
+/* ---- recent problems: a drawer on the left, folded into a tab ---------------------------------------------------- */
+
+.recent {
+  position: fixed; z-index: 20; left: 0; top: var(--bar-h); bottom: 0; width: min(var(--drawer-w), 85vw); overflow-y: auto;
+  padding: 1rem; background: var(--pattern), var(--bg); border-right: var(--border);
+}
+/* Where the drawer would cover the calculator, it floats over it. */
+@media (max-width: 1459px) { .recent { box-shadow: 8px 0 32px rgb(0 0 0 / 0.3); } }
+.recent-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.recent h2 { font-size: 1.8rem; margin: 0 auto 0 0; }
+.recent-tab {
+  position: fixed; z-index: 20; left: 0; top: calc(var(--bar-h) + 1.25rem);
+  writing-mode: vertical-rl; display: flex; align-items: center; gap: 0.5rem; min-width: 44px; padding: 0.9rem 0.5rem;
+  background: var(--surface); border: var(--border); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow);
+  font-size: 1rem;
+}
+.recent-tab .chevron { writing-mode: horizontal-tb; }
+#recent-count:not(:empty) { color: var(--mark); font-weight: 600; }
+#history-empty { color: var(--muted); font-size: 0.95rem; margin: 0; }
+#history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+#history button { width: 100%; text-align: left; min-height: 44px; background: var(--surface); border: var(--border); border-radius: var(--radius); padding: 0.4rem 0.75rem; overflow: hidden; }
+#history button:hover { border-color: var(--mark); }
+.recent-op { display: block; color: var(--mark); font-size: 0.85rem; font-weight: 600; }
+.recent-math { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- the calculator, centred ------------------------------------------------------------------------------------- */
+
+main { flex: 1; width: 100%; max-width: 860px; margin-inline: auto; padding: 1.75rem max(3vw, 16px) 3rem; }
+/* Room for the folded tab, where the screen is narrow enough to reach it */
+@media (max-width: 960px) { main { padding-left: 60px; } }
+.tagline { margin: 0 auto 1.25rem; color: var(--muted); max-width: 36em; font-size: 1rem; text-align: center; }
 
 /* ---- the calculator ---------------------------------------------------------------------------------------------- */
 
-#tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1.25rem; }
+#tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin-bottom: 1.25rem; }
 #tabs button { flex: none; min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; padding: 0.4rem 0.9rem; color: var(--muted); font-size: 1rem; }
 #tabs button:hover { color: var(--ink); }
 #tabs button:focus-visible { outline-offset: -3px; }
 #tabs button[aria-selected='true'] { color: var(--ink); border-color: var(--hi); font-weight: 600; }
 [data-theme='byrne'] #tabs button[aria-selected='true'] { background: var(--hi); border-color: var(--line); }
 
-#prompt { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.4rem; }
+#prompt { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.4rem; text-align: center; }
 .problem { display: flex; gap: 0.6rem; }
 math-field {
   background: var(--surface); color: var(--ink); border: var(--border); border-radius: var(--radius);
@@ -127,14 +166,14 @@ math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) { displ
 #go:hover:not(:disabled) { filter: brightness(1.08); }
 #go:disabled { opacity: 0.55; cursor: default; }
 
-#fields { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+#fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.25rem; }
 #fields:not(:empty) { margin-top: 0.9rem; }
 #fields label { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.95rem; }
 #fields input, #fields select { background: var(--surface); border: var(--border); border-radius: var(--radius); padding: 0.4rem 0.6rem; min-height: 44px; font-size: 16px; color: var(--ink); }
 #fields input { width: 5rem; }
 #fields math-field { min-width: 5.5rem; min-height: 44px; font-size: 1.15rem; padding: 0.3rem 0.6rem; }
 
-#examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0 0.5rem; }
+#examples { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; margin: 1rem 0 0.5rem; }
 .try { color: var(--muted); font-size: 0.95rem; }
 .chip { min-height: 40px; background: var(--surface); border: var(--border); border-radius: 999px; padding: 0.3rem 0.9rem; font-size: 0.95rem; }
 .chip:hover { border-color: var(--mark); }
@@ -156,7 +195,8 @@ math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) { displ
 #keyboard .ML__keyboard, #keyboard .MLK__backdrop { height: calc(var(--_keyboard-height) + 12px); }
 #keyboard .MLK__backdrop { border: var(--border); border-radius: var(--radius); }
 
-#status { color: var(--muted); font-size: 0.9rem; min-height: 1.3em; margin: 0.9rem 0; }
+#status { color: var(--muted); font-size: 0.9rem; min-height: 1.3em; margin: 0.9rem 0; text-align: center; }
+#toggle-keyboard { display: block; margin-inline: auto; }
 #result { scroll-margin-top: 1rem; }
 .error { color: var(--bad); font-weight: 600; }
 
@@ -187,24 +227,15 @@ math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) { displ
 .substeps > .step-list { margin: 0.4rem 0 0.25rem; padding-left: 0.9rem; border-left: 2px solid var(--line); }
 .substeps .step { border: 0; padding: 0.25rem 0; background: none; }
 
-/* ---- history and footer ------------------------------------------------------------------------------------------ */
+/* ---- footer ---------------------------------------------------------------------------------------------------- */
 
-.recent { align-self: start; }
-@media (min-width: 1080px) { .recent { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; } }
-.recent-head { display: flex; align-items: baseline; justify-content: space-between; }
-.recent h2 { font-size: 1.8rem; margin: 0 0 0.5rem; }
-#history-empty { color: var(--muted); font-size: 0.95rem; margin: 0; }
-#history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-#history button { width: 100%; text-align: left; min-height: 44px; background: var(--surface); border: var(--border); border-radius: var(--radius); padding: 0.4rem 0.75rem; overflow: hidden; }
-#history button:hover { border-color: var(--mark); }
-.recent-op { display: block; color: var(--mark); font-size: 0.85rem; font-weight: 600; }
-.recent-math { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-footer { padding-block: 1rem 2rem; color: var(--muted); font-size: 0.9rem; }
+footer { width: 100%; max-width: 860px; margin-inline: auto; padding: 1rem max(3vw, 16px) 2rem; color: var(--muted); font-size: 0.9rem; text-align: center; }
+@media (max-width: 960px) { footer { padding-left: 60px; } }
 
 @media (prefers-reduced-motion: reduce) { .step summary::before { transition: none; } }
 @media (max-width: 600px) {
   .tagline { font-size: 0.95rem; }
+  h1 { font-size: 1.7rem; }
   #input { font-size: 1.35rem; }
   #go { padding: 0 1.2rem; }
 }
