@@ -1,4 +1,5 @@
 // The page's looks, each taken from a way mathematics has been written down. styles.css holds their colours and type.
+import '@fontsource/jetbrains-mono/800.css'; // the wordmark and Go, in every theme
 import '@fontsource/jost/400.css';
 import '@fontsource/jost/600.css';
 import '@fontsource/caveat/700.css';
@@ -28,8 +29,8 @@ export const THEMES: Theme[] = [
 
 export const THEME_KEY = 'cppmath-ui:theme';
 
-/** The theme with this id, or the chalkboard, the default. */
-export const resolve = (id: string | null): Theme => THEMES.find((t) => t.id === id) ?? THEMES[1];
+/** The theme with this id, or Byrne, the default. */
+export const resolve = (id: string | null): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0];
 
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme.id;

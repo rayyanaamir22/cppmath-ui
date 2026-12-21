@@ -12,12 +12,13 @@
         const ids = ['byrne', 'chalk', 'clay', 'blueprint'];
         let id = null;
         try { id = localStorage.getItem('cppmath-ui:theme'); } catch {}
-        if (!ids.includes(id)) id = 'chalk';
+        if (!ids.includes(id)) id = 'byrne';
         document.documentElement.dataset.theme = id;
       }
     </script>
   </head>
   <body>
+    <!-- Icons: Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com, licence https://fontawesome.com/license/free (CC BY 4.0) -->
     <header class="bar">
       <div class="brand">
         <svg class="emblem" viewBox="0 0 120 100" aria-hidden="true">
@@ -29,19 +30,16 @@
       </div>
       <div class="settings">
         <button id="settings-button" class="icon-button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10.3 2.6h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.9l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8v-1.9l-2-1.8 1.7-2.9 2.5.9 1.6-.9z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <svg viewBox="0 -16 512 544" aria-hidden="true"><path d="M195.1 9.5C198.1-5.3 211.2-16 226.4-16l59.8 0c15.2 0 28.3 10.7 31.3 25.5L332 79.5c14.1 6 27.3 13.7 39.3 22.8l67.8-22.5c14.4-4.8 30.2 1.2 37.8 14.4l29.9 51.8c7.6 13.2 4.9 29.8-6.5 39.9L447 233.3c.9 7.4 1.3 15 1.3 22.7s-.5 15.3-1.3 22.7l53.4 47.5c11.4 10.1 14 26.8 6.5 39.9l-29.9 51.8c-7.6 13.1-23.4 19.2-37.8 14.4l-67.8-22.5c-12.1 9.1-25.3 16.7-39.3 22.8l-14.4 69.9c-3.1 14.9-16.2 25.5-31.3 25.5l-59.8 0c-15.2 0-28.3-10.7-31.3-25.5l-14.4-69.9c-14.1-6-27.2-13.7-39.3-22.8L73.5 432.3c-14.4 4.8-30.2-1.2-37.8-14.4L5.8 366.1c-7.6-13.2-4.9-29.8 6.5-39.9l53.4-47.5c-.9-7.4-1.3-15-1.3-22.7s.5-15.3 1.3-22.7L12.3 185.8c-11.4-10.1-14-26.8-6.5-39.9L35.7 94.1c7.6-13.2 23.4-19.2 37.8-14.4l67.8 22.5c12.1-9.1 25.3-16.7 39.3-22.8L195.1 9.5zM256.3 336a80 80 0 1 0 -.6-160 80 80 0 1 0 .6 160z"/></svg>
         </button>
         <div id="settings-panel" hidden>
           <div id="settings-menu">
             <button id="open-themes" class="menu-item" type="button" aria-controls="theme-menu">
-              <span>Theme</span><span id="theme-current" class="menu-value"></span><span class="chevron" aria-hidden="true">›</span>
+              <span>Theme</span><span id="theme-current" class="menu-value"></span><svg class="chev" viewBox="0 0 320 512" aria-hidden="true"><path d="M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg>
             </button>
           </div>
           <div id="theme-menu" hidden>
-            <button id="close-themes" class="menu-back" type="button"><span class="chevron" aria-hidden="true">‹</span> Theme</button>
+            <button id="close-themes" class="menu-back" type="button"><svg class="chev" viewBox="0 0 320 512" aria-hidden="true"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></svg> Theme</button>
             <fieldset>
               <legend class="visually-hidden">Theme</legend>
               <div id="themes"></div>
@@ -52,14 +50,14 @@
     </header>
 
     <button id="recent-tab" class="recent-tab" type="button" aria-controls="recent" aria-expanded="false">
-      <span class="chevron" aria-hidden="true">›</span> Recent <span id="recent-count"></span>
+      <svg class="chev" viewBox="0 0 320 512" aria-hidden="true"><path d="M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg> Recent <span id="recent-count"></span>
     </button>
     <aside id="recent" class="recent" aria-labelledby="recent-title" hidden>
       <div class="recent-head">
         <h2 id="recent-title">Recent</h2>
         <button id="clear-history" class="link" type="button" hidden>Clear</button>
         <button id="recent-close" class="icon-button" type="button" aria-label="Minimize recent problems" aria-controls="recent" aria-expanded="true">
-          <span class="chevron" aria-hidden="true">‹</span>
+          <svg class="chev" viewBox="0 0 320 512" aria-hidden="true"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></svg>
         </button>
       </div>
       <p id="history-empty">Problems you solve are kept here, in this browser only.</p>

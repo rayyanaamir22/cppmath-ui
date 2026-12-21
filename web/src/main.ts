@@ -82,10 +82,11 @@ themes.addEventListener('change', () => { themeCurrent.textContent = resolve(sto
 function openSettings(open: boolean) {
   settingsPanel.hidden = !open;
   settingsButton.setAttribute('aria-expanded', String(open));
+  if (!open) return; // closing fades the panel as it is
   settingsMenu.hidden = false;
   themeMenu.hidden = true;
   openThemes.setAttribute('aria-expanded', 'false');
-  if (open) openThemes.focus();
+  openThemes.focus();
 }
 settingsButton.addEventListener('click', () => openSettings(settingsPanel.hidden !== false));
 

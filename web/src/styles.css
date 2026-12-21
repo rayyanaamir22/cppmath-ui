@@ -79,11 +79,13 @@ h1, h2 { font-family: var(--title); font-weight: var(--title-weight); line-heigh
 .emblem { width: 46px; flex: none; }
 .emblem * { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .e1 { fill: var(--e1); } .e2 { fill: var(--e2); } .e3 { fill: var(--e3); }
-h1 { font-size: 2rem; margin: 0; }
+/* The wordmark and Go share one rigid face in every theme: cppmath is a C++ library. */
+:root { --brand: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
+h1 { font-family: var(--brand); font-weight: 800; font-size: 1.75rem; letter-spacing: -0.03em; margin: 0; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--radius); }
 .icon-button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.icon-button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.chevron { font-size: 1.5rem; line-height: 1; }
+.icon-button svg { width: 24px; height: 24px; fill: currentColor; }
+.chev { width: 0.6em; height: 1em; flex: none; fill: currentColor; }
 
 .settings { position: relative; }
 #settings-button[aria-expanded='true'] { background: var(--ink); color: var(--surface); }
@@ -95,6 +97,7 @@ h1 { font-size: 2rem; margin: 0; }
 .menu-item:hover, .menu-back:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .menu-value { margin-left: auto; color: var(--muted); }
 .menu-back { font-weight: 600; margin-bottom: 0.25rem; }
+.menu-item .chev { color: var(--muted); }
 #settings-panel fieldset { border: 0; margin: 0; padding: 0 0.25rem 0.25rem; }
 #themes { display: grid; gap: 0.5rem; --ring: var(--ink); }
 /* Each option wears its own theme (its data-theme picks up the variables above), as a preview. */
@@ -125,7 +128,7 @@ h1 { font-size: 2rem; margin: 0; }
   background: var(--surface); border: var(--border); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow);
   font-size: 1rem;
 }
-.recent-tab .chevron { writing-mode: horizontal-tb; }
+.recent-tab .chev { writing-mode: horizontal-tb; }
 #recent-count:not(:empty) { color: var(--mark); font-weight: 600; }
 #history-empty { color: var(--muted); font-size: 0.95rem; margin: 0; }
 #history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
@@ -162,7 +165,7 @@ math-field {
 math-field:focus-within { outline: 3px solid var(--hi); outline-offset: 2px; }
 math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) { display: none; }
 #input { flex: 1; font-size: 1.6rem; padding: 0.55rem 0.8rem; box-shadow: var(--shadow); }
-#go { flex: none; background: var(--accent); color: var(--on-accent); border: var(--border); border-color: var(--line); border-radius: var(--radius); box-shadow: var(--shadow); font-family: var(--title); font-weight: var(--title-weight); font-size: 1.35rem; padding: 0 1.9rem; }
+#go { flex: none; background: var(--accent); color: var(--on-accent); border: var(--border); border-color: var(--line); border-radius: var(--radius); box-shadow: var(--shadow); font-family: var(--brand); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; padding: 0 1.9rem; }
 #go:hover:not(:disabled) { filter: brightness(1.08); }
 #go:disabled { opacity: 0.55; cursor: default; }
 
@@ -232,7 +235,29 @@ math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) { displ
 footer { width: 100%; max-width: 860px; margin-inline: auto; padding: 1rem max(3vw, 16px) 2rem; color: var(--muted); font-size: 0.9rem; text-align: center; }
 @media (max-width: 960px) { footer { padding-left: 60px; } }
 
-@media (prefers-reduced-motion: reduce) { .step summary::before { transition: none; } }
+/* ---- motion: panels ease in and out (an element leaving keeps its display until its transition ends) --------------- */
+
+:root { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); interpolate-size: allow-keywords; }
+#settings-panel { transform-origin: top right; transition: opacity 0.16s ease, scale 0.2s var(--ease), translate 0.2s var(--ease), display 0.2s allow-discrete; }
+#settings-panel[hidden] { opacity: 0; scale: 0.96; translate: 0 -6px; }
+@starting-style { #settings-panel:not([hidden]) { opacity: 0; scale: 0.96; translate: 0 -6px; } }
+/* Within the panel, the list coming in slides from the side it is in; the one going out leaves at once. */
+#settings-menu, #theme-menu { transition: opacity 0.18s ease, translate 0.22s var(--ease); }
+@starting-style { #theme-menu:not([hidden]) { opacity: 0; translate: 16px 0; } }
+@starting-style { #settings-menu:not([hidden]) { opacity: 0; translate: -16px 0; } }
+.recent { transition: translate 0.28s var(--ease), opacity 0.2s ease, display 0.28s allow-discrete; }
+.recent[hidden] { translate: -100% 0; opacity: 0.4; }
+@starting-style { .recent:not([hidden]) { translate: -100% 0; opacity: 0.4; } }
+/* The tab slides back once the drawer has gone. */
+.recent-tab { transition: translate 0.22s var(--ease) 0.12s; }
+@starting-style { .recent-tab:not([hidden]) { translate: -100% 0; } }
+/* Steps and explanations unfold (where the browser can animate a <details>; elsewhere they open at once). */
+.step details::details-content { height: 0; overflow: clip; transition: height 0.25s var(--ease), content-visibility 0.25s allow-discrete; }
+.step details[open]::details-content { height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, ::details-content { transition: none !important; }
+}
 @media (max-width: 600px) {
   .tagline { font-size: 0.95rem; }
   h1 { font-size: 1.7rem; }
