@@ -9,10 +9,12 @@
     <script>
       // The theme before the first paint, so a dark theme doesn't flash light (themes.ts takes over after).
       {
-        const ids = ['byrne', 'chalk', 'clay', 'blueprint'];
+        const ids = ['euclid', 'chalk', 'babylon', 'blueprint', 'grid'];
+        const renamed = { byrne: 'euclid', clay: 'babylon', tron: 'grid' }; // earlier names (also in themes.ts)
         let id = null;
         try { id = localStorage.getItem('cppmath-ui:theme'); } catch {}
-        if (!ids.includes(id)) id = 'byrne';
+        id = renamed[id] ?? id;
+        if (!ids.includes(id)) id = 'euclid';
         document.documentElement.dataset.theme = id;
       }
     </script>

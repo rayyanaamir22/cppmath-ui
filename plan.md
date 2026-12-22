@@ -110,7 +110,7 @@ cppmath-ui/
 - [x] Dark mode, and a responsive layout for phones.
 - [x] Copy the answer as LaTeX.
 - [x] Shareable links: `?op=solve&q=…`.
-  - Themes, one per way of writing maths down: Byrne (the red, yellow and blue of Byrne's Euclid, 1847), Chalkboard, Clay tablet (Plimpton 322) and Blueprint. Byrne is the default; the others are under Settings. Fonts are self-hosted (Fontsource) and load only for the theme in use.
+  - Themes, one per way of writing maths down: Euclid (the red, yellow and blue of Byrne's coloured Euclid, 1847), Chalkboard, Babylon (the clay and lapis of Plimpton 322), Blueprint, and Grid (polished black, lit cyan outlines). Euclid is the default; the others are under Settings. Fonts are self-hosted (Fontsource) and load only for the theme in use.
   - The links carry `op`, `q` (the LaTeX) and the operation's own fields (`var`, `lower`, `upper`, `point`, `side`, `order`); a link solves on arrival. The history keeps the last 20 problems, in this browser only.
 
 ### B4. Deploy

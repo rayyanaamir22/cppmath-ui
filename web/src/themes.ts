@@ -11,6 +11,9 @@ import '@fontsource/alegreya-sans/700.css';
 import '@fontsource/architects-daughter/400.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/orbitron/700.css';
+import '@fontsource/exo-2/400.css';
+import '@fontsource/exo-2/600.css';
 // (A font is downloaded only when a theme that uses it is shown.)
 
 export interface Theme {
@@ -21,16 +24,23 @@ export interface Theme {
 }
 
 export const THEMES: Theme[] = [
-  { id: 'byrne', name: 'Byrne', about: "The red, yellow and blue of Oliver Byrne's coloured Euclid (1847)", dark: false },
+  { id: 'euclid', name: 'Euclid', about: "The red, yellow and blue of Oliver Byrne's coloured Euclid (1847)", dark: false },
   { id: 'chalk', name: 'Chalkboard', about: 'Chalk on a green slate', dark: true },
-  { id: 'clay', name: 'Clay tablet', about: 'Fired clay and lapis, after Plimpton 322, a Babylonian table of Pythagorean triples', dark: false },
+  { id: 'babylon', name: 'Babylon', about: 'Fired clay and lapis, after Plimpton 322, a Babylonian table of Pythagorean triples', dark: false },
   { id: 'blueprint', name: 'Blueprint', about: "A draughtsman's sheet: white lines on cyanotype blue", dark: true },
+  { id: 'grid', name: 'Grid', about: 'Polished black, with shapes drawn in lit cyan lines', dark: true },
 ];
 
 export const THEME_KEY = 'cppmath-ui:theme';
 
-/** The theme with this id, or Byrne, the default. */
-export const resolve = (id: string | null): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0];
+/** Earlier names of themes, so a choice saved under one is kept. */
+const RENAMED: Record<string, string> = { byrne: 'euclid', clay: 'babylon', tron: 'grid' };
+
+/** The theme with this id (or an earlier name of it), or Euclid, the default. */
+export const resolve = (id: string | null): Theme => {
+  const current = id && (RENAMED[id] ?? id);
+  return THEMES.find((t) => t.id === current) ?? THEMES[0];
+};
 
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme.id;

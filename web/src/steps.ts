@@ -5,11 +5,27 @@ import type { EngineResponse, Step } from './types';
 export const tex = (latex: string, displayMode = true): string =>
   katex.renderToString(latex, { displayMode, throwOnError: false, strict: false });
 
+type Part = { math: boolean; text: string };
+
+// cppmath's plain text names number sets by their letter ("factored over Q"); they are set in blackboard bold.
+const NUMBER_SET = /\b(over|in) ([NZQRC])(?![\w'])/g;
+function numberSets(text: string): Part[] {
+  const out: Part[] = [];
+  let at = 0;
+  for (const m of text.matchAll(NUMBER_SET)) {
+    const letter = m.index + m[1].length + 1;
+    out.push({ math: false, text: text.slice(at, letter) }, { math: true, text: `\\mathbb{${m[2]}}` });
+    at = letter + 1;
+  }
+  out.push({ math: false, text: text.slice(at) });
+  return out;
+}
+
 /** Cuts engine text into plain text and the maths between `$` signs. An unpaired `$` is plain text. */
-export function splitMath(text: string): { math: boolean; text: string }[] {
+export function splitMath(text: string): Part[] {
   const parts = text.split('$');
   const paired = parts.length % 2 === 1 ? parts.length : parts.length - 1;
-  const out = parts.slice(0, paired).map((part, i) => ({ math: i % 2 === 1, text: part }));
+  const out = parts.slice(0, paired).flatMap((part, i) => (i % 2 === 1 ? [{ math: true, text: part }] : numberSets(part)));
   if (paired < parts.length) out.push({ math: false, text: `$${parts[paired]}` });
   return out.filter((p) => p.text !== '');
 }

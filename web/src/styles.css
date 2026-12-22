@@ -1,6 +1,6 @@
 /* Four themes, each from a way mathematics has been written down. Every colour below is a theme variable. */
 
-[data-theme='byrne'] {
+[data-theme='euclid'] {
   --bg: #efe8d8; --pattern: none;
   --ink: #161616; --muted: #57514a; --surface: #fbf8f0; --line: #161616;
   --border: 2px solid var(--line); --radius: 0; --shadow: 4px 4px 0 var(--line);
@@ -22,7 +22,7 @@
   --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --kb: #1b2b24; --key: #304a3f; --key-ink: #efefe6; --action: #3e6253; --action-ink: #efefe6;
 }
-[data-theme='clay'] {
+[data-theme='babylon'] {
   --bg: #cf9a6c;
   /* rows of wedge marks, as pressed into the clay */
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40'%3E%3Cg fill='%23a8693f' fill-opacity='.28'%3E%3Cpath d='M4 6l10 3-10 3z'/%3E%3Cpath d='M22 6l10 3-10 3z'/%3E%3Cpath d='M38 26l3 10 3-10z'/%3E%3C/g%3E%3C/svg%3E");
@@ -47,6 +47,23 @@
   --title: 'Architects Daughter', 'Marker Felt', cursive; --title-weight: 400;
   --body: 'IBM Plex Sans', system-ui, sans-serif;
   --kb: #164777; --key: #215f9c; --key-ink: #f3f8fd; --action: #2f76bd; --action-ink: #f3f8fd;
+}
+
+[data-theme='grid'] {
+  --bg: #030507;
+  /* a sheen from above, over a faint lit grid */
+  --pattern: radial-gradient(110% 55% at 50% -5%, rgb(62 232 255 / 0.11), transparent 60%),
+    linear-gradient(rgb(62 232 255 / 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(62 232 255 / 0.045) 1px, transparent 1px) 0 0 / 48px 48px;
+  --ink: #dcf9ff; --muted: #7fb0bd; --surface: #05090c; --line: #3ee8ff;
+  --border: 1px solid var(--line); --radius: 4px;
+  --glow: 0 0 5px rgb(62 232 255 / 0.55), 0 0 16px rgb(62 232 255 / 0.22);
+  --shadow: var(--glow), inset 0 0 12px rgb(62 232 255 / 0.1);
+  --accent: #05090c; --on-accent: #7df9ff; --mark: #7df9ff; --hi: #3ee8ff; --bad: #ff8a5c;
+  --e1: transparent; --e2: transparent; --e3: transparent;
+  --title: 'Orbitron', 'Eurostile', sans-serif; --title-weight: 700;
+  --body: 'Exo 2', system-ui, sans-serif;
+  --kb: #020406; --key: #071015; --key-ink: #dcf9ff; --action: #0b1a20; --action-ink: #7df9ff;
 }
 
 /* ---- page ------------------------------------------------------------------------------------------------------- */
@@ -151,7 +168,7 @@ main { flex: 1; width: 100%; max-width: 860px; margin-inline: auto; padding: 1.7
 #tabs button:hover { color: var(--ink); }
 #tabs button:focus-visible { outline-offset: -3px; }
 #tabs button[aria-selected='true'] { color: var(--ink); border-color: var(--hi); font-weight: 600; }
-[data-theme='byrne'] #tabs button[aria-selected='true'] { background: var(--hi); border-color: var(--line); }
+[data-theme='euclid'] #tabs button[aria-selected='true'] { background: var(--hi); border-color: var(--line); }
 
 #prompt { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.4rem; text-align: center; }
 .problem { display: flex; gap: 0.6rem; }
@@ -254,6 +271,20 @@ footer { width: 100%; max-width: 860px; margin-inline: auto; padding: 1rem max(3
 /* Steps and explanations unfold (where the browser can animate a <details>; elsewhere they open at once). */
 .step details::details-content { height: 0; overflow: clip; transition: height 0.25s var(--ease), content-visibility 0.25s allow-discrete; }
 .step details[open]::details-content { height: auto; }
+
+/* ---- Grid: large shapes are lit outlines, not fills ------------------------------------------------------------- */
+
+[data-theme='grid'] h1, [data-theme='grid'] h2, [data-theme='grid'] #go { text-shadow: 0 0 8px rgb(62 232 255 / 0.7); }
+[data-theme='grid'] .emblem * { stroke: var(--line); stroke-width: 3.5; filter: drop-shadow(0 0 3px rgb(62 232 255 / 0.9)); }
+[data-theme='grid'] .bar { box-shadow: 0 1px 0 var(--line), 0 0 18px rgb(62 232 255 / 0.25); }
+[data-theme='grid'] .step, [data-theme='grid'] .chip, [data-theme='grid'] #history button, [data-theme='grid'] #fields input,
+[data-theme='grid'] #fields select, [data-theme='grid'] #fields math-field, [data-theme='grid'] .recent-tab,
+[data-theme='grid'] #keyboard .MLK__backdrop { box-shadow: var(--glow); }
+[data-theme='grid'] .recent { box-shadow: 1px 0 0 var(--line), 0 0 24px rgb(62 232 255 / 0.2); }
+[data-theme='grid'] #tabs button[aria-selected='true'] { box-shadow: 0 6px 10px -6px rgb(62 232 255 / 0.9); }
+[data-theme='grid'] #keyboard .MLK__keycap, [data-theme='grid'] #keyboard .action { box-shadow: inset 0 0 0 1px rgb(62 232 255 / 0.4); }
+[data-theme='grid'] #go:hover:not(:disabled) { filter: none; background: rgb(62 232 255 / 0.12); }
+[data-theme='grid'] #settings-button[aria-expanded='true'] { background: none; color: var(--mark); box-shadow: var(--glow); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, ::details-content { transition: none !important; }

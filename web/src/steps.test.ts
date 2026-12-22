@@ -16,6 +16,15 @@ test('splitMath', () => {
   expect(splitMath('')).toEqual([]);
 });
 
+test('number sets named in text are set in blackboard bold', () => {
+  expect(splitMath('exact: factored over Q')).toEqual([{ math: false, text: 'exact: factored over ' }, { math: true, text: '\\mathbb{Q}' }]);
+  expect(splitMath('Gaussian elimination over Q (2 equations)').map((p) => p.text)).toEqual(['Gaussian elimination over ', '\\mathbb{Q}', ' (2 equations)']);
+  expect(splitMath('the roots in R, and none in C').filter((p) => p.math).map((p) => p.text)).toEqual(['\\mathbb{R}', '\\mathbb{C}']);
+  // only a lone capital after "over" or "in": not maths already between $ signs, a word, or a name with a prime
+  expect(splitMath('$x \\in Q$').map((p) => p.text)).toEqual(['x \\in Q']);
+  for (const text of ['over Queens', 'Q is a parameter', "over Q'", 'in R2']) expect(splitMath(text).some((p) => p.math)).toBe(false);
+});
+
 describe('every example, and every function\'s derivative, typesets', () => {
   const inline = (text: string) => splitMath(text).filter((p) => p.math).map((p) => p.text);
   const ofStep = (s: Step): string[] => [s.latex, ...inline(s.title), ...inline(s.detail), ...s.substeps.flatMap(ofStep)];
